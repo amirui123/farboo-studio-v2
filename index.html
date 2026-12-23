@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="obsidian">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>FARBOO — Studio V2 Virtual Office (116 Specialists)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font-sans: "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    --ease-out-quad: cubic-bezier(.25, .46, .45, .94);
+    --ease-out-quint: cubic-bezier(.23, 1, .32, 1);
+  }
+  [data-theme="obsidian"] {
+    --bg: #080809;
+    --surface: #101013;
+    --surface-2: #16161A;
+    --ink: #EDEDEA;
+    --ink-muted: #929299;
+    --border: #232329;
+    --border-strong: #34343D;
+    --accent: #C2B294;
+    --accent-dim: rgba(194, 178, 148, 0.12);
+    --mc: #A8B5C4;
+  }
+  [data-theme="alabaster"] {
+    --bg: #F6F5F2;
+    --surface: #FFFFFF;
+    --surface-2: #ECEAE5;
+    --ink: #161618;
+    --ink-muted: #5C5B57;
+    --border: #DBD8D1;
+    --border-strong: #C2BEB4;
+    --accent: #5C503C;
+    --accent-dim: rgba(92, 80, 60, 0.10);
+    --mc: #3F5266;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+  [dir="rtl"] * { letter-spacing: 0 !important; }
+  .mono { font-family: var(--font-mono); direction: ltr; unicode-bidi: embed; }
+  button, input, select { font-family: inherit; color: inherit; }
+
+  header {
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+  }
+  .header-inner {
+    max-width: 1440px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: baseline; gap: 12px; }
+  .wordmark {
+    font-family: var(--font-mono); font-weight: 500; font-size: 16px;
+    letter-spacing: 0.22em !important; direction: ltr;
+  }
+  .brand-sub { font-size: 12px; color: var(--ink-muted); }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 6px 12px; min-height: 36px; font-size: 12px; cursor: pointer;
+    transition: border-color .14s var(--ease-out-quad), background .14s var(--ease-out-quad);
+  }
+  .btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
+  .btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+  nav.tabs {
+    max-width: 1440px; margin: 0 auto;
+    display: flex; gap: 4px; overflow-x: auto; padding: 12px 24px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    background: transparent; border: none; border-bottom: 2px solid transparent;
+    padding: 10px 14px; font-size: 13px; color: var(--ink-muted); cursor: pointer;
+    white-space: nowrap; transition: color .14s, border-color .14s;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active { color: var(--ink); border-bottom-color: var(--accent); font-weight: 500; }
+
+  main { max-width: 1440px; margin: 0 auto; padding: 24px; }
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn .22s var(--ease-out-quint); }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .kpi-strip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    border: 1px solid var(--border); background: var(--surface); margin-bottom: 24px;
+  }
+  .kpi { padding: 16px 20px; border-inline-end: 1px solid var(--border); }
+  .kpi:last-child { border-inline-end: none; }
+  .kpi-val { font-family: var(--font-mono); font-size: 24px; font-weight: 500; line-height: 1.1; }
+  .kpi-lbl { font-size: 11px; color: var(--ink-muted); margin-top: 6px; }
+
+  .sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+  .sec-title { font-size: 18px; font-weight: 600; }
+  .sec-desc { font-size: 13px; color: var(--ink-muted); max-width: 720px; }
+
+  .command-bar {
+    display: grid; grid-template-columns: 1.2fr 2fr; gap: 16px; margin-bottom: 20px;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); padding: 16px;
+    transition: border-color .14s var(--ease-out-quad);
+  }
+  .card:hover { border-color: var(--border-strong); }
+  .floor-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px;
+  }
+  .div-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+  .div-code { font-family: var(--font-mono); font-size: 11px; color: var(--accent); border: 1px solid var(--border-strong); padding: 2px 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip {
+    background: var(--surface-2); border: 1px solid var(--border);
+    padding: 4px 8px; font-size: 11px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: border-color .12s, background .12s;
+  }
+  .chip:hover { border-color: var(--accent); }
+  .chip.lead { border-color: var(--accent); }
+  .chip.mc { border-color: var(--mc); }
+
+  .pulse-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;
+    padding: 12px; border: 1px solid var(--border); background: var(--surface);
+  }
+  .pulse-item {
+    font-size: 11px; padding: 4px 8px; border: 1px solid var(--border);
+    background: var(--surface-2); display: inline-flex; align-items: center; gap: 6px;
+  }
+  .pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-muted); }
+  .pulsing .pulse-dot { background: var(--accent); animation: pulseBeat 1.4s infinite ease-in-out; }
+  @keyframes pulseBeat { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+  .input, .select {
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 8px 12px; font-size: 13px; min-height: 38px;
+  }
+  .input { min-width: 240px; flex: 1; max-width: 420px; }
+  .roster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .agent-card { cursor: pointer; }
+  .agent-meta { font-size: 11px; color: var(--ink-muted); margin-top: 4px; }
+  .badge {
+    display: inline-block; font-size: 10px; padding: 2px 6px;
+    border: 1px solid var(--border-strong); color: var(--ink-muted); margin-top: 8px; margin-inline-end: 4px;
+  }
+  .badge.lead { border-color: var(--accent); color: var(--accent); }
+  .badge.mc { border-color: var(--mc); color: var(--mc); }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 10px 12px; text-align: start; border-bottom: 1px solid var(--border); }
+  th { font-size: 11px; color: var(--ink-muted); font-weight: 500; background: var(--surface-2); }
+  tr.row-click { cursor: pointer; }
+  tr.row-click:hover { background: var(--surface-2); }
+
+  .org-level { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .org-node { background: var(--surface); border: 1px solid var(--border-strong); padding: 12px 18px; text-align: center; cursor: pointer; min-width: 190px; }
+  .org-node.supreme { border-color: var(--accent); }
+  .org-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; width: 100%; }
+
+  .kanban { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .kb-col { background: var(--surface); border: 1px solid var(--border); padding: 12px; min-height: 220px; display: flex; flex-direction: column; gap: 10px; }
+  .kb-head { font-size: 12px; font-weight: 600; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .kb-card { background: var(--surface-2); border: 1px solid var(--border); padding: 10px; font-size: 12px; }
+  .kb-actions { display: flex; gap: 6px; margin-top: 8px; }
+
+  .tier-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .sim-output { background: var(--surface); border: 1px solid var(--border); padding: 20px; margin-top: 16px; }
+  .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 14px; }
+
+  .lib-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .kv-line { font-size: 12px; margin-top: 6px; color: var(--ink-muted); }
+  .kv-line strong { color: var(--ink); font-weight: 500; }
+
+  .drawer-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 60;
+    display: none; justify-content: flex-end;
+  }
+  [dir="rtl"] .drawer-backdrop { justify-content: flex-start; }
+  .drawer-backdrop.open { display: flex; }
+  .drawer {
+    width: min(460px, 100vw); height: 100dvh; overflow-y: auto;
+    background: var(--surface); border-inline-start: 1px solid var(--border-strong);
+    padding: 24px;
+  }
+  .drawer-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+  .drawer-sec { margin-top: 18px; }
+  .drawer-sec h4 { font-size: 11px; color: var(--accent); margin-bottom: 6px; font-weight: 500; }
+
+  footer {
+    max-width: 1440px; margin: 40px auto 0; padding: 18px 24px 32px;
+    border-top: 1px solid var(--border); font-size: 12px; color: var(--ink-muted);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+
+  @media (max-width: 768px) {
+    header { padding: 10px 16px; }
+    nav.tabs { padding: 8px 16px 0; }
+    main { padding: 16px; }
+    .command-bar { grid-template-columns: 1fr; }
+    .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    .kpi { border-bottom: 1px solid var(--border); }
+    .btn { min-height: 44px; }
+    .tab-btn { min-height: 44px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <span class="wordmark" id="wordmark">FARBOO</span>
+      <span class="brand-sub" data-fa="دفتر مجازی استودیو V2 · ۱۱۶ متخصص · ۴۰ تیم فعال" data-en="Studio V2 Virtual Office · 116 Specialists · 40 Active Teams">دفتر مجازی استودیو V2 · ۱۱۶ متخصص · ۴۰ تیم فعال</span>
+    </div>
+    <div class="controls">
+      <button class="btn" id="pulseToggle" onclick="togglePulse()" data-fa="نبض تحویل زنده: روشن" data-en="Live Handoff Pulse: ON">نبض تحویل زنده: روشن</button>
+      <button class="btn" id="langToggle" onclick="toggleLang()">English LTR</button>
+      <button class="btn" id="themeToggle" onclick="toggleTheme()" data-fa="Alabaster Atelier" data-en="Alabaster Atelier">Alabaster Atelier</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab-btn active" data-tab="floor" onclick="setTab('floor')" data-fa="طبقه استودیو" data-en="Studio Floor">طبقه استودیو</button>
+  <button class="tab-btn" data-tab="roster" onclick="setTab('roster')" data-fa="فهرست ۱۱۶ متخصص" data-en="Team Roster (116)">فهرست ۱۱۶ متخصص</button>
+  <button class="tab-btn" data-tab="org" onclick="setTab('org')" data-fa="ساختار فرماندهی" data-en="Org Chart">ساختار فرماندهی</button>
+  <button class="tab-btn" data-tab="kanban" onclick="setTab('kanban')" data-fa="بورد ۶ موج" data-en="6-Wave Kanban">بورد ۶ موج</button>
+  <button class="tab-btn" data-tab="squad" onclick="setTab('squad')" data-fa="شبیه‌ساز Tier و تیم‌ساز" data-en="Squad Builder & Tiers">شبیه‌ساز Tier و تیم‌ساز</button>
+  <button class="tab-btn" data-tab="library" onclick="setTab('library')" data-fa="کتابخانه استودیو" data-en="Studio Library">کتابخانه استودیو</button>
+</nav>
+
+<main>
+  <div class="kpi-strip">
+    <div class="kpi"><div class="kpi-val">116</div><div class="kpi-lbl" data-fa="متخصص فعال (FB-01 تا FB-116)" data-en="Active Specialists (FB-01–FB-116)">متخصص فعال (FB-01 تا FB-116)</div></div>
+    <div class="kpi"><div class="kpi-val">40</div><div class="kpi-lbl" data-fa="تیم شماره‌دار (تیم ۶ حذف شده)" data-en="Numbered Teams (Team 6 removed)">تیم شماره‌دار (تیم ۶ حذف شده)</div></div>
+    <div class="kpi"><div class="kpi-val">9</div><div class="kpi-lbl" data-fa="رهبر دپارتمان (D1–D9)" data-en="Division Leads (D1–D9)">رهبر دپارتمان (D1–D9)</div></div>
+    <div class="kpi"><div class="kpi-val">5</div><div class="kpi-lbl" data-fa="عضو شورای حافظه" data-en="Memory Council Members">عضو شورای حافظه</div></div>
+    <div class="kpi"><div class="kpi-val">8</div><div class="kpi-lbl" data-fa="پل تحویل ۴فیلدی (B1–B8)" data-en="4-Field Bridges (B1–B8)">پل تحویل ۴فیلدی (B1–B8)</div></div>
+    <div class="kpi"><div class="kpi-val">2x</div><div class="kpi-lbl" data-fa="سقف حلقه اصلاح (Circuit Breaker)" data-en="Max Fix Loops (Circuit Breaker)">سقف حلقه اصلاح (Circuit Breaker)</div></div>
+  </div>
+
+  <section id="view-floor" class="view active">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title" data-fa="طبقه استودیو و نبض تحویل زنده" data-en="Studio Floor & Live Handoff Pulse">طبقه استودیو و نبض تحویل زنده</div>
+        <div class="sec-desc" data-fa="فرماندهی کل راستین (FB-79)، شورای ۵نفره حافظه و ۹ دپارتمان متصل با پل‌های B1–B8. روی هر متخصص کلیک کنید تا مشخصات کامل باز شود." data-en="Supreme Command under Rastin (FB-79), 5-member Memory Council, and 9 divisions linked via B1–B8 bridges. Click any specialist to inspect details.">فرماندهی کل راستین (FB-79)، شورای ۵نفره حافظه و ۹ دپارتمان متصل با پل‌های B1–B8. روی هر متخصص کلیک کنید تا مشخصات کامل باز شود.</div>
+      </div>
+    </div>
+    <div class="pulse-bar pulsing" id="pulseBar"></div>
+    <div class="command-bar">
+      <div class="card" id="supremeCard"></div>
+      <div class="card" id="mcCard"></div>
+    </div>
+    <div class="floor-grid" id="floorGrid"></div>
+  </section>
+
+  <section id="view-roster" class="view">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title" data-fa="فهرست کامل متخصصین (FB-01 تا FB-116)" data-en="Complete Team Roster (FB-01–FB-116)">فهرست کامل متخصصین (FB-01 تا FB-116)</div>
+      </div>
+      <div class="controls">
+        <button class="btn active" id="modeGrid" onclick="setRosterMode('grid')" data-fa="نمای شبکه‌ای" data-en="Grid View">نمای شبکه‌ای</button>
+        <button class="btn" id="modeTable" onclick="setRosterMode('table')" data-fa="نمای جدولی" data-en="Table View">نمای جدولی</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <input class="input" id="searchInput" type="search" placeholder="جستجو بر اساس نام، شناسه یا نقش..." oninput="renderRoster()" />
+      <select class="select" id="divFilter" onchange="renderRoster()">
+        <option value="ALL">همه دپارتمان‌ها (D1–D9)</option>
+      </select>
+      <select class="select" id="tagFilter" onchange="renderRoster()">
+        <option value="ALL">همه نقش‌ها</option>
+        <option value="LEAD">فقط رهبران دپارتمان (9)</option>
+        <option value="MC">فقط شورای حافظه (5)</option>
+      </select>
+      <span class="mono" id="rosterCount" style="font-size:12px;color:var(--ink-muted)">116 / 116</span>
+    </div>
+    <div id="rosterContainer"></div>
+  </section>
+
+  <section id="view-org" class="view">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title" data-fa="ساختار فرماندهی و گزارش‌دهی" data-en="Command Hierarchy & Reporting Tree">ساختار فرماندهی و گزارش‌دهی</div>
+        <div class="sec-desc" data-fa="طالب ← راستین (FB-79) ← ۹ رهبر دپارتمان و شورای ۵نفره حافظه. هیچ حلقه یا گره یتیمی در مخزن وجود ندارد." data-en="Taleb → Rastin (FB-79) → 9 Division Leads & 5-member Memory Council. Zero orphans or cycles.">طالب ← راستین (FB-79) ← ۹ رهبر دپارتمان و شورای ۵نفره حافظه. هیچ حلقه یا گره یتیمی در مخزن وجود ندارد.</div>
+      </div>
+    </div>
+    <div class="org-level" id="orgContainer"></div>
+  </section>
+
+  <section id="view-kanban" class="view">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title" data-fa="بورد اجرای ۶ موج هوشمند" data-en="6-Wave Smart Execution Kanban">بورد اجرای ۶ موج هوشمند</div>
+        <div class="sec-desc" data-fa="چرخه رسمی استودیو از دریافت و قفل حافظه تا دروازه ۴مهر و ثبت درس‌آموخته. کارت‌ها را بین موج‌ها جابه‌جا کنید." data-en="Official wave lifecycle from Intake & Memory Read to 4-Stamp Gate & Write-Back. Move cards between waves.">چرخه رسمی استودیو از دریافت و قفل حافظه تا دروازه ۴مهر و ثبت درس‌آموخته. کارت‌ها را بین موج‌ها جابه‌جا کنید.</div>
+      </div>
+    </div>
+    <div class="kanban" id="kanbanBoard"></div>
+  </section>
+
+  <section id="view-squad" class="view">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title" data-fa="شبیه‌ساز Tier و تیم‌ساز هوشمند" data-en="Smart Tier Simulator & Squad Builder">شبیه‌ساز Tier و تیم‌ساز هوشمند</div>
+        <div class="sec-desc" data-fa="قانون ضد-ازدحام بروکس: هرگز هر ۱۱۶ نفر را هم‌زمان روی یک فایل نیندازید. پیچیدگی را انتخاب کنید تا ترکیب دقیق تیم، پل‌ها و نقطه چک حافظه محاسبه شود." data-en="Brooks' Law anti-swarm rule: never pile all 116 onto one file. Choose a tier to compute active divisions, leads, bridges, and Memory Council checkpoint.">قانون ضد-ازدحام بروکس: هرگز هر ۱۱۶ نفر را هم‌زمان روی یک فایل نیندازید. پیچیدگی را انتخاب کنید تا ترکیب دقیق تیم، پل‌ها و نقطه چک حافظه محاسبه شود.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar" style="margin-bottom:8px;">
+        <input class="input" id="simTask" type="text" value="ساخت اپلیکیشن وب مشکی مات RTL همراه با API و تست موبایل" style="max-width:100%;" />
+      </div>
+      <div class="tier-row">
+        <button class="btn" data-tier="S" onclick="runSim('S')">Tier S · 4–8</button>
+        <button class="btn" data-tier="M" onclick="runSim('M')">Tier M · 12–24</button>
+        <button class="btn active" data-tier="L" onclick="runSim('L')">Tier L · 35–60</button>
+        <button class="btn" data-tier="XL" onclick="runSim('XL')">Tier XL · Phased</button>
+      </div>
+      <div id="simOutput" class="sim-output"></div>
+    </div>
+  </section>
+
+  <section id="view-library" class="view">
+    <div class="sec-head">
+      <div>
+        <div class="sec-title" data-fa="کتابخانه استودیو: پلی‌بوک مدیریت، پل‌های B1–B8 و ارتقای ۱۰ رهبر" data-en="Studio Library: Management Playbook, Bridges B1–B8 & 10 Leader Upgrades">کتابخانه استودیو: پلی‌بوک مدیریت، پل‌های B1–B8 و ارتقای ۱۰ رهبر</div>
+      </div>
+    </div>
+    <div class="lib-grid" id="libraryContainer"></div>
+  </section>
+</main>
+
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer(event)">
+  <div class="drawer" id="drawerContent" onclick="event.stopPropagation()"></div>
+</div>
+
+<footer>
+  <div><span class="mono">WORDMARK_TEXT = "FARBOO"</span> · <span data-fa="منبع: registry.json (۱۱۶ متخصص معتبر)" data-en="Synced with registry.json (116 validated specialists)">منبع: registry.json (۱۱۶ متخصص معتبر)</span></div>
+  <div>⟐ FarBoo Studio V2</div>
+</footer>
+
+<script>
+const BRIDGES_EXTRA = {"B1":{"max_rounds":2,"goal":"Deliver verified, cadence-edited copy sized to preserve >=55% negative space in editorial layouts.","artifact":"Content-Lock Packet (Markdown/JSON with headline, tight body copy, citations, and word-count budget) + Copy-Trim & Density Ticket when copy crowds layout.","sources":"agents/d01-content/, agents/d02-visual-ui/, memory/taste-book.md, verified source logs.","stop":"Zero unverified claims, zero AI-tell bold spam; stop immediately if layout drops below 55% negative space and issue a Copy-Trim Ticket (max 2 rounds)."},"B2":{"max_rounds":2,"goal":"Translate live-browser visual references into concrete 2026 baseline tokens, grids, shaders, and easing curves.","artifact":"Reference Spec Card (hex palette, font pairing, polarity flips, easing ms, shader count) + Perf & Support Delta.","sources":"agents/d07-references-soty/, agents/d09-languages/, memory/taste-book.md, verified live-browser captures.","stop":"Never fabricate broken/blocked site specs (mark honestly via FB-68); stop if target technique fails browser support or GPU budget (max 2 rounds)."},"B3":{"max_rounds":2,"goal":"Maintain separate, dedicated desktop and mobile experiences with zero overflow and APCA |Lc| >= 75.","artifact":"Dual-Viewport Layout Contract (desktop asymmetric + mobile 100dvh safe-area specs) + Visual Defect Diff.","sources":"agents/d02-visual-ui/, agents/d03-mobile/, agents/d04-engineering-security/, memory/defect-ledger.json.","stop":"Stop on any horizontal overflow, tap target <44px, broken Persian هٔ, or clipped RTL margin; log in Defect Ledger (max 2 rounds)."},"B4":{"max_rounds":2,"goal":"Harden backend, native, and CI code against OWASP LLM01–10, WSTG v4.2, and known CVEs before QA.","artifact":"Threat & Baseline Brief (threat model, pinned baselines, CSP/Trusted Types requirements) + mandatory Hardening Re-Test Gate.","sources":"agents/d04-engineering-security/, agents/d09-languages/, authoritative CVE/advisory feeds.","stop":"Hard stop before T11 QA if any critical CVE, unpinned SHA, or OWASP failure remains open after FB-39 re-test (max 2 rounds)."},"B5":{"max_rounds":2,"goal":"Synchronize audio-visual rhythm cleanly at -14 LUFS / -1.0 dBTP without causing sensory fatigue.","artifact":"Rhythm & Pacing Sheet (BPM/beat markers, easing curves, loudness report) + T25 anti-fatigue veto stamp.","sources":"agents/d05-sound/, agents/d02-visual-ui/, agents/d06-psychology-ethics/.","stop":"Immediate stop on loudness drift beyond -14 LUFS / -1.0 dBTP, manipulative urgency, or reduced-motion violation (max 2 rounds)."},"B6":{"max_rounds":2,"goal":"Ensure every timestamped quote, metric, and editorial image aligns strictly with verified primary sources.","artifact":"Verified Source & Quote Ledger (cleaned transcript, timestamps, raw chart checks, unique stock photo IDs).","sources":"agents/d01-content/, agents/d02-visual-ui/, memory/negative-info.md (banned/repeated photo IDs).","stop":"Immediate FB-01 freeze on any chart/text mismatch or repeated stock photo ID across issues (max 2 rounds)."},"B7":{"max_rounds":2,"goal":"Guarantee native Swift 6.4 (Xcode 26) and Kotlin 2.5.0 (API 36) parity with RTL ergonomics and automated checks.","artifact":"Native Parity & Device Matrix (device sizes, safe-area behavior, touch targets, API 36/iOS checks).","sources":"agents/d09-languages/, agents/d03-mobile/, agents/d04-engineering-security/.","stop":"Stop on crash, concurrency warning, broken RTL layout, or failing smoke test; route directly to T41 + T16–T17 (max 2 rounds)."},"B8":{"max_rounds":2,"goal":"Orchestrate wave boundaries, enforce the 4-Stamp + D9 sign-off, and write compact delta checkpoints back to memory.","artifact":"Task Routing & Handoff Envelope (Tier, active divisions, wave brief lock, gate statuses, post-delivery ADR/lesson delta).","sources":"STUDIO.md, memory/, playbooks/, registry.json.","stop":"Stop and escalate to FB-79 Rastin (or Taleb for taste/scope) if any of the 4 stamps or active D9 check fails after Loop 2."}};
+
+let STUDIO_DATA = null;
+let byId = {};
+const missionCache = {};
+
+const DIV_LABELS = {
+  D1: { fa: "محتوا و راستی‌آزمایی", en: "Content & Verification" },
+  D2: { fa: "بصری و UI/UX ضدکلیشه", en: "Visual & Anti-AI-Slop UI/UX" },
+  D3: { fa: "اختصاصی موبایل", en: "Mobile Dedicated" },
+  D4: { fa: "مهندسی، امنیت و باگ", en: "Engineering, Security & Bugs" },
+  D5: { fa: "صدا و ریتم", en: "Sound & Rhythm" },
+  D6: { fa: "روان‌شناسی مخاطب و اخلاق", en: "Audience Psychology & Ethics" },
+  D7: { fa: "مرجع زنده و دروازه SOTY", en: "Live Reference & SOTY Gate" },
+  D8: { fa: "ارکستراسیون و حافظه", en: "Orchestration & Memory" },
+  D9: { fa: "انجمن زبان‌های برنامه‌نویسی", en: "Core Language Guilds" }
+};
+
+const LEADER_UPGRADES = [
+  ["FB-79 Rastin", "Supreme Lead (D8)", "4-field contracts, Tier S/M/L/XL sizing, binding deadlock rulings, crisp Persian reporting."],
+  ["FB-23 Kaveh", "Div 2 Lead", "Matte-black Obsidian default, >=55% negative space, co-signs visual gate with FB-92."],
+  ["FB-37 Danial", "Div 4 Lead", "Single-threaded file writes, zero critical CVEs/OWASP gaps, green 14-pt QA."],
+  ["FB-82 Mahdieh", "Memory Council Lead", "Append-only Nygard ADR log, post-mortem lesson cards, Wave 5 memory write-back."],
+  ["FB-80 Atoosa", "Div 8 Lead", "Prevents blind 116-person pile-ons, wave cadence, mid-flight Tier upgrades."],
+  ["FB-14 Hooman", "Div 1 Lead", "Source parity, zero AI-tell prose/bold spam, flags conflicting claims honestly."],
+  ["FB-27 Shayan", "Div 3 Lead", "Dedicated mobile layout, 100dvh, overflow-x: clip, 44×44px tap targets, APCA |Lc|>=75."],
+  ["FB-51 Soroush", "Div 5 Lead", "-14 LUFS loudness, -1.0 dBTP ceiling, subtle tactile audio-visual sync."],
+  ["FB-66 Niki", "Div 6 Lead", "Stamp 3 veto over manipulative urgency, dark patterns, and WCAG 2.2 gaps."],
+  ["FB-78 Pegah", "Div 7 Lead", "Verified live-browser refs, originality diff, Stamp 4 visual gate with FB-92."]
+];
+
+let state = {
+  lang: "fa",
+  theme: "obsidian",
+  pulse: true,
+  rosterMode: "grid",
+  tier: "L",
+  kanban: [
+    { id: "K-1", title: "قفل کردن بریف و Tier", owner: "FB-79 / FB-84", col: 0 },
+    { id: "K-2", title: "اعتبارسنجی منابع و مراجع زنده", owner: "FB-14 / FB-78", col: 1 },
+    { id: "K-3", title: "طراحی Obsidian + سیستم RTL", owner: "FB-23 / FB-27", col: 2 },
+    { id: "K-4", title: "همگام‌سازی پل‌های B1–B8", owner: "FB-80 Atoosa", col: 3 },
+    { id: "K-5", title: "ممیزی ۴مهر و امنیت", owner: "FB-39 / FB-45 / FB-66", col: 4 },
+    { id: "K-6", title: "ثبت ADR و اسنپ‌شات موج", owner: "FB-82 / FB-83", col: 5 }
+  ]
+};
+
+const arrow = () => state.lang === "fa" ? "←" : "→";
+
+function setTab(tab) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + tab));
+}
+
+function toggleTheme() {
+  state.theme = state.theme === "obsidian" ? "alabaster" : "obsidian";
+  document.documentElement.setAttribute("data-theme", state.theme);
+  document.getElementById("themeToggle").textContent = state.theme === "obsidian" ? "Alabaster Atelier" : "Obsidian Darkroom";
+}
+
+function toggleLang() {
+  state.lang = state.lang === "fa" ? "en" : "fa";
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === "fa" ? "rtl" : "ltr";
+  document.getElementById("langToggle").textContent = state.lang === "fa" ? "English LTR" : "فارسی RTL";
+  document.querySelectorAll("[data-fa]").forEach(el => {
+    el.textContent = el.dataset[state.lang];
+  });
+  document.getElementById("pulseToggle").textContent = state.lang === "fa"
+    ? (state.pulse ? "نبض تحویل زنده: روشن" : "نبض تحویل زنده: خاموش")
+    : (state.pulse ? "Live Handoff Pulse: ON" : "Live Handoff Pulse: OFF");
+  document.getElementById("searchInput").placeholder = state.lang === "fa"
+    ? "جستجو بر اساس نام، شناسه یا نقش..."
+    : "Search by name, ID, or role...";
+  renderAll();
+}
+
+function togglePulse() {
+  state.pulse = !state.pulse;
+  document.getElementById("pulseBar").classList.toggle("pulsing", state.pulse);
+  document.getElementById("pulseToggle").textContent = state.lang === "fa"
+    ? (state.pulse ? "نبض تحویل زنده: روشن" : "نبض تحویل زنده: خاموش")
+    : (state.pulse ? "Live Handoff Pulse: ON" : "Live Handoff Pulse: OFF");
+}
+
+function renderFloor() {
+  const pulseBar = document.getElementById("pulseBar");
+  pulseBar.innerHTML = STUDIO_DATA.bridges.map(b =>
+    `<span class="pulse-item"><span class="pulse-dot"></span><span class="mono">${b.id}</span> ${b.title}</span>`
+  ).join("");
+
+  const rastin = byId["FB-79"];
+  document.getElementById("supremeCard").innerHTML = `
+    <div class="div-code">${state.lang === "fa" ? "رهبر کل پروژه" : "SUPREME COMMAND"}</div>
+    <div style="font-size:16px;font-weight:600;margin-top:8px;">${rastin.id} · ${rastin.name}</div>
+    <div class="agent-meta">${rastin.mission}</div>
+    <div class="chips"><button class="chip lead" onclick="openDrawer('FB-79')">${state.lang === "fa" ? "باز کردن پرونده" : "Inspect Spec"} ${arrow()}</button></div>
+  `;
+
+  const mcMembers = STUDIO_DATA.memory_council.map(id => byId[id]);
+  document.getElementById("mcCard").innerHTML = `
+    <div class="div-code">${state.lang === "fa" ? "شورای حافظه (۵ عضو)" : "MEMORY COUNCIL (5)"}</div>
+    <div class="chips" style="margin-top:12px;">
+      ${mcMembers.map(m => `<button class="chip mc" onclick="openDrawer('${m.id}')"><span class="mono">${m.id}</span> ${m.name}</button>`).join("")}
+    </div>
+  `;
+
+  const grid = document.getElementById("floorGrid");
+  grid.innerHTML = Object.keys(DIV_LABELS).map(div => {
+    const members = STUDIO_DATA.agents.filter(a => a.division === div);
+    const leadId = STUDIO_DATA.division_leads[div];
+    return `
+      <div class="card">
+        <div class="div-card-head">
+          <span class="div-code">${div}</span>
+          <span style="font-size:11px;color:var(--ink-muted)">${members.length} ${state.lang === "fa" ? "نفر" : "specialists"}</span>
+        </div>
+        <div style="font-size:14px;font-weight:600;">${DIV_LABELS[div][state.lang]}</div>
+        <div class="agent-meta">${state.lang === "fa" ? "رهبر:" : "Lead:"} <span class="mono">${leadId}</span> ${byId[leadId].name}</div>
+        <div class="chips">
+          ${members.map(m => `<button class="chip ${m.is_lead ? 'lead' : ''} ${m.is_mc ? 'mc' : ''}" onclick="openDrawer('${m.id}')"><span class="mono">${m.id}</span> ${m.name}</button>`).join("")}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function setRosterMode(mode) {
+  state.rosterMode = mode;
+  document.getElementById("modeGrid").classList.toggle("active", mode === "grid");
+  document.getElementById("modeTable").classList.toggle("active", mode === "table");
+  renderRoster();
+}
+
+function populateFilters() {
+  const sel = document.getElementById("divFilter");
+  if (sel.options.length > 1) return;
+  Object.keys(DIV_LABELS).forEach(d => {
+    const opt = document.createElement("option");
+    opt.value = d;
+    opt.textContent = `${d} — ${DIV_LABELS[d].en}`;
+    sel.appendChild(opt);
+  });
+}
+
+function renderRoster() {
+  populateFilters();
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const div = document.getElementById("divFilter").value;
+  const tag = document.getElementById("tagFilter").value;
+  const filtered = STUDIO_DATA.agents.filter(a => {
+    if (div !== "ALL" && a.division !== div) return false;
+    if (tag === "LEAD" && !a.is_lead) return false;
+    if (tag === "MC" && !a.is_mc) return false;
+    if (q && !(a.id.toLowerCase().includes(q) || a.name.toLowerCase().includes(q) || a.role.toLowerCase().includes(q) || a.team.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  document.getElementById("rosterCount").textContent = `${filtered.length} / 116`;
+  const c = document.getElementById("rosterContainer");
+  if (state.rosterMode === "grid") {
+    c.innerHTML = `<div class="roster-grid">` + filtered.map(a => `
+      <div class="card agent-card" onclick="openDrawer('${a.id}')">
+        <div class="div-card-head" style="margin-bottom:6px;">
+          <span class="mono" style="color:var(--accent);font-size:12px;">${a.id}</span>
+          <span class="mono" style="font-size:11px;color:var(--ink-muted);">${a.division}</span>
+        </div>
+        <div style="font-size:15px;font-weight:600;">${a.name}</div>
+        <div class="agent-meta">${a.role}</div>
+        <div class="agent-meta" style="margin-top:6px;">${a.team}</div>
+        <div>
+          ${a.is_lead ? `<span class="badge lead">DIV LEAD</span>` : ""}
+          ${a.is_mc ? `<span class="badge mc">MEMORY COUNCIL</span>` : ""}
+          ${a.bridges.map(b => `<span class="badge mono">${b}</span>`).join("")}
+        </div>
+      </div>
+    `).join("") + `</div>`;
+  } else {
+    c.innerHTML = `<div class="table-wrap"><table>
+      <thead><tr><th>ID</th><th>Name</th><th>Division</th><th>Team</th><th>Role</th><th>Reports To</th><th>Bridges</th></tr></thead>
+      <tbody>
+        ${filtered.map(a => `
+          <tr class="row-click" onclick="openDrawer('${a.id}')">
+            <td class="mono" style="color:var(--accent)">${a.id}</td>
+            <td><strong>${a.name}</strong></td>
+            <td class="mono">${a.division}</td>
+            <td>${a.team}</td>
+            <td>${a.role}</td>
+            <td class="mono">${a.reports_to}</td>
+            <td class="mono">${a.bridges.join(", ") || "—"}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table></div>`;
+  }
+}
+
+function renderOrg() {
+  const leads = Object.entries(STUDIO_DATA.division_leads).map(([d, id]) => byId[id]);
+  document.getElementById("orgContainer").innerHTML = `
+    <div class="org-node supreme"><div class="mono" style="font-size:11px;color:var(--accent)">SPONSOR</div><strong>Taleb</strong></div>
+    <div style="color:var(--ink-muted)">↓</div>
+    <div class="org-node supreme" onclick="openDrawer('FB-79')"><div class="mono" style="font-size:11px;color:var(--accent)">FB-79 · D8</div><strong>Rastin</strong><div class="agent-meta">Supreme Project Lead</div></div>
+    <div style="color:var(--ink-muted)">↓</div>
+    <div class="org-grid">
+      ${leads.map(l => `
+        <div class="org-node" onclick="openDrawer('${l.id}')">
+          <div class="mono" style="font-size:11px;color:var(--accent)">${l.division} · ${l.id}</div>
+          <strong>${l.name}</strong>
+          <div class="agent-meta">${DIV_LABELS[l.division][state.lang]}</div>
+          <div class="agent-meta mono">${STUDIO_DATA.agents.filter(a => a.division === l.division).length} specialists</div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function renderKanban() {
+  const cols = state.lang === "fa"
+    ? ["موج ۰ · دریافت", "موج ۱ · قفل مشخصات", "موج ۲ · ساخت موازی", "موج ۳ · پل‌های B1–B8", "موج ۴ · دروازه ۴مهر", "موج ۵ · ثبت حافظه"]
+    : ["Wave 0 · Intake", "Wave 1 · Spec Lock", "Wave 2 · Parallel Craft", "Wave 3 · Bridges B1–B8", "Wave 4 · 4-Stamp Gate", "Wave 5 · Write-Back"];
+  document.getElementById("kanbanBoard").innerHTML = cols.map((title, idx) => {
+    const items = state.kanban.filter(k => k.col === idx);
+    return `<div class="kb-col">
+      <div class="kb-head">${title}</div>
+      ${items.map(item => `
+        <div class="kb-card">
+          <div class="mono" style="font-size:10px;color:var(--accent)">${item.id}</div>
+          <div style="margin-top:4px;font-weight:500;">${item.title}</div>
+          <div class="agent-meta mono">${item.owner}</div>
+          <div class="kb-actions">
+            ${idx > 0 ? `<button class="btn" style="padding:2px 8px;min-height:28px;" onclick="moveCard('${item.id}', -1)">${state.lang === "fa" ? "→" : "←"}</button>` : ""}
+            ${idx < 5 ? `<button class="btn" style="padding:2px 8px;min-height:28px;" onclick="moveCard('${item.id}', 1)">${arrow()}</button>` : ""}
+          </div>
+        </div>
+      `).join("")}
+    </div>`;
+  }).join("");
+}
+
+function moveCard(id, delta) {
+  const card = state.kanban.find(k => k.id === id);
+  if (!card) return;
+  card.col = Math.max(0, Math.min(5, card.col + delta));
+  renderKanban();
+}
+
+function runSim(tier) {
+  state.tier = tier;
+  document.querySelectorAll("[data-tier]").forEach(b => b.classList.toggle("active", b.dataset.tier === tier));
+  const task = document.getElementById("simTask").value.trim() || "Untitled task";
+  const cfg = {
+    S: { budget: "4–8", divs: ["D4", "D8"], bridges: ["B8"], mc: "FB-82 write-back (if durable ADR/lesson)" },
+    M: { budget: "12–24", divs: ["D2", "D4", "D8"], bridges: ["B1", "B3", "B8"], mc: "FB-84 brief lock + FB-83 delta snapshot" },
+    L: { budget: "35–60", divs: ["D1", "D2", "D3", "D4", "D6", "D7", "D8", "D9"], bridges: ["B1", "B2", "B3", "B4", "B6", "B8"], mc: "Full Memory Council checkpoints (5 members)" },
+    XL: { budget: "Phased (never 116 writing at once)", divs: ["D1","D2","D3","D4","D5","D6","D7","D8","D9"], bridges: ["B1","B2","B3","B4","B5","B6","B7","B8"], mc: "Mandatory snapshot after every wave + full 4-Stamp & D9 gate" }
+  }[tier];
+  document.getElementById("simOutput").innerHTML = `
+    <div style="font-size:13px;color:var(--accent);" class="mono">TIER ${tier} · ${cfg.budget}</div>
+    <div style="font-size:15px;font-weight:600;margin-top:6px;">${task}</div>
+    <div class="sim-grid">
+      <div><div class="kv-line"><strong>Activated Divisions:</strong> ${cfg.divs.join(", ")}</div>
+           <div class="kv-line"><strong>Division Leads:</strong> ${cfg.divs.map(d => `${d}:${STUDIO_DATA.division_leads[d]}`).join(", ")}</div></div>
+      <div><div class="kv-line"><strong>Active Bridges:</strong> ${cfg.bridges.join(", ")}</div>
+           <div class="kv-line"><strong>Memory Checkpoint:</strong> ${cfg.mc}</div></div>
+      <div><div class="kv-line"><strong>Circuit Breaker:</strong> Max 2 fix rounds ${arrow()} stop & escalate to FB-79 Rastin</div>
+           <div class="kv-line"><strong>Final Gate:</strong> FB-39 | FB-45 | FB-66 | FB-78+FB-92 | D9</div></div>
+    </div>
+  `;
+}
+
+function renderLibrary() {
+  const playbookCard = `
+    <div class="card">
+      <div class="div-code">MANAGEMENT PLAYBOOK</div>
+      <div style="font-size:15px;font-weight:600;margin-top:8px;">Research-Backed Rules</div>
+      <div class="kv-line"><strong>Brooks' Law:</strong> n(n-1)/2 channels explode (116 = 6,670). Route strictly via Tier caps & B1–B8.</div>
+      <div class="kv-line"><strong>Token Tax & Single-Thread Writes:</strong> Parallelize research/review; keep file writes single-threaded.</div>
+      <div class="kv-line"><strong>MAST 4-Field Contract:</strong> Goal, Output Artifact, Authorized Sources, Stop Boundary (+9.4% success).</div>
+      <div class="kv-line"><strong>Andy Grove TRM & Paired Indicators:</strong> Match coaching depth to TRM; pair speed with defect counterweight.</div>
+      <div class="kv-line"><strong>Shape Up Circuit Breaker:</strong> Fixed wave appetite, max 2 fix loops before automatic stop & escalate.</div>
+    </div>`;
+
+  const upgradesCard = `
+    <div class="card">
+      <div class="div-code">R&D LOG · 10 LEADERS</div>
+      <div style="font-size:15px;font-weight:600;margin-top:8px;">Wave 1 & 2 Completed Upgrades</div>
+      ${LEADER_UPGRADES.map(([name, role, note]) => `<div class="kv-line"><strong>${name}</strong> (${role}): ${note}</div>`).join("")}
+    </div>`;
+
+  const bridgeCards = STUDIO_DATA.bridges.map(b => `
+    <div class="card">
+      <div class="div-code">${b.id} · MAX ${b.max_rounds} ROUNDS</div>
+      <div style="font-size:14px;font-weight:600;margin-top:8px;">${b.title}</div>
+      <div class="agent-meta">${b.participants}</div>
+      <div class="kv-line"><strong>1. Goal:</strong> ${b.goal}</div>
+      <div class="kv-line"><strong>2. Artifact:</strong> ${b.artifact}</div>
+      <div class="kv-line"><strong>3. Sources:</strong> ${b.sources}</div>
+      <div class="kv-line"><strong>4. Stop Boundary:</strong> ${b.stop}</div>
+    </div>
+  `).join("");
+
+  document.getElementById("libraryContainer").innerHTML = playbookCard + upgradesCard + bridgeCards;
+}
+
+async function openDrawer(id) {
+  const a = byId[id];
+  if (!a) return;
+  const peers = STUDIO_DATA.agents.filter(x => x.team === a.team && x.id !== a.id);
+  const render = (missionText) => {
+    document.getElementById("drawerContent").innerHTML = `
+      <div class="drawer-top">
+        <div>
+          <div class="mono" style="font-size:12px;color:var(--accent)">${a.id} · ${a.division}</div>
+          <h2 style="font-size:20px;margin-top:4px;">${a.name}</h2>
+          <div class="agent-meta">${a.role}</div>
+        </div>
+        <button class="btn" onclick="document.getElementById('drawerBackdrop').classList.remove('open')">✕</button>
+      </div>
+      <div>
+        ${a.is_lead ? `<span class="badge lead">DIVISION LEAD</span>` : ""}
+        ${a.is_mc ? `<span class="badge mc">MEMORY COUNCIL</span>` : ""}
+        <span class="badge">${a.team}</span>
+      </div>
+      <div class="drawer-sec"><h4>MISSION</h4><p style="font-size:13px;">${missionText}</p></div>
+      <div class="drawer-sec"><h4>REPORTS TO</h4><p class="mono" style="font-size:13px;">${a.reports_to}${byId[a.reports_to] ? " — " + byId[a.reports_to].name : ""}</p></div>
+      <div class="drawer-sec"><h4>ACTIVE BRIDGES</h4><div class="chips">${a.bridges.length ? a.bridges.map(b => `<span class="chip mono">${b}</span>`).join("") : `<span class="agent-meta">Intra-division</span>`}</div></div>
+      <div class="drawer-sec"><h4>TEAM PEERS (${peers.length})</h4><div class="chips">${peers.length ? peers.map(p => `<button class="chip" onclick="openDrawer('${p.id}')"><span class="mono">${p.id}</span> ${p.name}</button>`).join("") : `<span class="agent-meta">Solo lane</span>`}</div></div>
+      <div class="drawer-sec"><h4>HANDOFF CONTRACT</h4><p style="font-size:12px;color:var(--ink-muted);">Artifact-first delivery using 4-field contract (Goal, Output Artifact, Authorized Tools/Sources, Stop Boundary). Single-threaded writes per file. Max 2 fix rounds before escalation.</p></div>
+      <div class="drawer-sec"><a class="btn" style="display:inline-block;text-decoration:none;" href="./${a.file}" target="_blank" rel="noopener">Spec File (${a.file})</a></div>
+    `;
+  };
+  render(missionCache[id] || a.mission);
+  document.getElementById("drawerBackdrop").classList.add("open");
+  if (!missionCache[id] && a.file) {
+    try {
+      const res = await fetch("./" + a.file);
+      if (res.ok) {
+        const md = await res.text();
+        const m = md.match(/## Mission\s+([\s\S]*?)(?:\n## |$)/);
+        if (m) { missionCache[id] = m[1].trim(); render(missionCache[id]); }
+      }
+    } catch (_) {}
+  }
+}
+
+function closeDrawer(e) {
+  if (e.target.id === "drawerBackdrop") document.getElementById("drawerBackdrop").classList.remove("open");
+}
+
+function renderAll() {
+  if (!STUDIO_DATA) return;
+  renderFloor();
+  renderRoster();
+  renderOrg();
+  renderKanban();
+  runSim(state.tier);
+  renderLibrary();
+}
+
+async function initStudio() {
+  const res = await fetch("./registry.json");
+  const reg = await res.json();
+  STUDIO_DATA = {
+    studio: reg.studio,
+    supreme_lead: reg.supreme_lead,
+    counts: reg.counts,
+    division_leads: reg.division_leads,
+    memory_council: reg.memory_council,
+    bridges: reg.bridges.map(b => ({ ...b, ...(BRIDGES_EXTRA[b.id] || { max_rounds: b.max_fix_rounds || 2 }) })),
+    agents: Object.values(reg.agents).map(a => ({
+      ...a,
+      is_lead: Boolean(a.is_division_lead),
+      is_mc: Boolean(a.is_memory_council),
+      mission: a.id === "FB-79"
+        ? "Chief Showrunner: intake, Tier S/M/L/XL sizing, binding tie-breaking, wave sign-offs, and crisp Persian reporting to Taleb."
+        : a.role
+    }))
+  };
+  byId = Object.fromEntries(STUDIO_DATA.agents.map(a => [a.id, a]));
+  renderAll();
+}
+
+initStudio().catch(err => {
+  document.getElementById("floorGrid").innerHTML = `<div class="card">Failed to load registry.json: ${err.message}</div>`;
+});
+</script>
+</body>
+</html>
