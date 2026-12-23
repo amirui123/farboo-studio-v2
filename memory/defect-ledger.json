@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "owner": "FB-83 Farzam",
+  "circuit_breaker_max_rounds": 2,
+  "summary": {
+    "total_logged": 0,
+    "open": 0,
+    "escalated": 0,
+    "passed": 0
+  },
+  "defects": [],
+  "entry_template": {
+    "id": "DEF-0001",
+    "wave": "Wave 4",
+    "bridge": "B3",
+    "severity": "high",
+    "status": "open",
+    "rounds_attempted": 0,
+    "detected_by": "FB-47",
+    "assigned_to": "FB-28",
+    "symptom": "Describe concrete reproducible defect",
+    "paired_indicator": "RTL/mobile layout breakage",
+    "resolution": ""
+  }
+}
